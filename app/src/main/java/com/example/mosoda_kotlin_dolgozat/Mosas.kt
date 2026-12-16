@@ -6,7 +6,7 @@ data class Mosas(
     var id: Int,
     var costumer: String,
     var weight: Int,
-    var startTime: LocalDateTime?,
+    var startTime: LocalDateTime,
     var finishTime: LocalDateTime?,
-    var fee: Int
+    var fee: Int?
 )

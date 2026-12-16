@@ -5,11 +5,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -57,12 +59,19 @@ fun LaundryScreen() {
     var weightError by remember {
         mutableStateOf<String?>(null)
     }
+    val actualLaundries by remember {
+        mutableStateOf(db.getActiveMosasok())
+    }
     fun saveMosas() {
         if(nameInput.isEmpty()) {
             nameError = "A név nem lehet üres"
+        } else {
+            nameError = null
         }
-        if(weightInput%2==0 && weightInput>0) {
+        if(weightInput <= 0) {
             weightError = "A tömegnek pozitív egész számnak kell lennie"
+        } else {
+            weightError = null
         }
         val calendar = Calendar.getInstance()
         val current = LocalDateTime.of(
@@ -116,6 +125,12 @@ fun LaundryScreen() {
         ) {
             Text("Mentés")
         }
-    }
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
+        }
+    }
+}
+
+@Composable
+fun LaundryCard (mosas:Mosas) {
 }
