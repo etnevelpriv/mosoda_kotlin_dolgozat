@@ -1,5 +1,7 @@
 package com.example.mosoda_kotlin_dolgozat
 
+import android.content.Context
+import android.content.Intent
 import android.icu.util.Calendar
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -32,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mosoda_kotlin_dolgozat.ui.theme.Mosoda_kotlin_dolgozatTheme
 import java.time.LocalDateTime
+import kotlin.jvm.java
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +51,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LaundryScreen() {
     val context = LocalContext.current
+    val preferences = remember {
+        context.getSharedPreferences("beallitasok", Context.MODE_PRIVATE)
+    }
     val db = remember {
         MosodaDbHelper(context.applicationContext)
     }
@@ -71,6 +77,15 @@ fun LaundryScreen() {
     }
     var view by remember {
         mutableStateOf(0)
+    }
+    var feeRate by remember {
+        mutableStateOf(preferences.getInt("feeRate", 800))
+    }
+    var feeInput by remember {
+        mutableStateOf(feeRate.toString())
+    }
+    var feeError by remember {
+        mutableStateOf<String?>(null)
     }
     fun refresh() {
         actualLaundries = db.getActiveMosasok()
@@ -116,8 +131,26 @@ fun LaundryScreen() {
         }
     }
     fun endMosas(mosas: Mosas) {
-        db.finishMosas(id = mosas.id, finishTime = getCurrent(), fee = 0)
+
+        db.finishMosas(id = mosas.id, finishTime = getCurrent(), fee = mosas.weight * feeRate)
+        val intent = Intent(context, Receipt::class.java)
+        intent.putExtra("costumer", mosas.costumer)
+        intent.putExtra("weight", mosas.weight)
+        intent.putExtra("fee", mosas.weight * feeRate)
+        intent.putExtra("startTime", mosas.startTime.toString())
+        intent.putExtra("finishTime", getCurrent().toString())
+        context.startActivity(intent)
         refresh()
+    }
+    fun saveFee() {
+        val tempFee = feeInput.trim().toIntOrNull()
+        if (tempFee == null || tempFee <= 0) {
+            feeError = "A díjnak pozitív egész számnak kell lennie"
+        } else {
+            feeError = null
+            feeRate = tempFee
+            preferences.edit().putInt("feeRate", tempFee).apply()
+        }
     }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(text = "Mosoda", style = MaterialTheme.typography.headlineMedium)
@@ -132,9 +165,15 @@ fun LaundryScreen() {
                 onClick = { view = 1 },
                 text = { Text("Előzmények") }
             )
+            Tab(
+                selected = view == 2,
+                onClick = { view = 2 },
+                text = { Text("Beallitasok") }
+            )
         }
         when(view) {
             0->{
+                Text(text = "Folyamatban levo mosasok szama: ${actualLaundries.size}")
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { newValue ->
@@ -182,6 +221,22 @@ fun LaundryScreen() {
                         )
                     }
                 }
+            }
+            2->{
+                OutlinedTextField(
+                    value = feeInput,
+                    onValueChange = { newValue ->
+                        feeInput = newValue
+                    },
+                    label = { Text("Új díj") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                if (feeError != null) {
+                    Text(text=feeError?:"")
+                }
+                Button(onClick = {saveFee()}) { Text("Mentés") }
             }
 
         }
