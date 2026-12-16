@@ -1,5 +1,6 @@
 package com.example.mosoda_kotlin_dolgozat
 
+import android.icu.util.Calendar
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mosoda_kotlin_dolgozat.ui.theme.Mosoda_kotlin_dolgozatTheme
+import java.time.LocalDateTime
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,6 +46,26 @@ fun LaundryScreen() {
     var weightInput by remember {
         mutableStateOf(0)
     }
+    fun saveMosas() {
+        val calendar = Calendar.getInstance()
+        val current = LocalDateTime.of(
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH),
+            calendar.get(Calendar.HOUR_OF_DAY),
+            calendar.get(Calendar.MINUTE),
+            calendar.get(Calendar.SECOND)
+        )
+
+        val mosas = Mosas(
+            id = 0,
+            costumer = nameInput,
+            weight = weightInput,
+            startTime = current,
+            finishTime = null,
+            fee = 0
+        )
+    }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(text = "Mosoda", style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
@@ -63,6 +86,12 @@ fun LaundryScreen() {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {saveMosas()}
+        ) {
+            Text("Mentés")
+        }
     }
 
 }

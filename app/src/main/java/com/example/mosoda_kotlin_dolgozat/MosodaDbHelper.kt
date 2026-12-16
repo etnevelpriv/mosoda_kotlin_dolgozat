@@ -12,8 +12,8 @@ class MosodaDbHelper (context: Context) :
                 CREATE TABLE laundry(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 weight INTEGER NOT NULL,
-                startTime INTEGER NOT NULL,
-                finishTime INTEGER,
+                startTime DATE NOT NULL,
+                finishTime DATE,
                 fee INTEGER
                 )
             """.trimIndent()
