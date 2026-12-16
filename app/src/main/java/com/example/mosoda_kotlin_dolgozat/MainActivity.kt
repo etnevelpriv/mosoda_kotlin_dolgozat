@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mosoda_kotlin_dolgozat.ui.theme.Mosoda_kotlin_dolgozatTheme
@@ -40,6 +41,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun LaundryScreen() {
+    val context = LocalContext.current
+    val db = remember {
+        MosodaDbHelper(context.applicationContext)
+    }
     var nameInput by remember {
         mutableStateOf("")
     }
@@ -77,6 +82,7 @@ fun LaundryScreen() {
             finishTime = null,
             fee = 0
         )
+        db.addMosas(mosas)
     }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(text = "Mosoda", style = MaterialTheme.typography.headlineMedium)

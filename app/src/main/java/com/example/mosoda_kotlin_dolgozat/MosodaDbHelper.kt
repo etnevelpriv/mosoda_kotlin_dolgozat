@@ -23,4 +23,13 @@ class MosodaDbHelper (context: Context) :
             db.execSQL("DROP TABLE IF EXISTS laundry")
             onCreate(db)
         }
+    fun addMosas(mosas: Mosas) {
+        val values = android.content.ContentValues().apply {
+            put("weight", mosas.weight)
+            put("startTime", mosas.startTime.toString())
+            put("finishTime", mosas.finishTime?.toString())
+            put("fee", mosas.fee)
+        }
+        writableDatabase.insert("laundry", null, values)
+    }
     }
