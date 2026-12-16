@@ -147,6 +147,7 @@ fun LaundryScreen() {
         if (tempFee == null || tempFee <= 0) {
             feeError = "A díjnak pozitív egész számnak kell lennie"
         } else {
+
             feeError = null
             feeRate = tempFee
             preferences.edit().putInt("feeRate", tempFee).apply()
