@@ -72,6 +72,17 @@ fun LaundryScreen() {
         actualLaundries = db.getActiveMosasok()
         historyLaundries = db.getElozmenyekMosasok()
     }
+    fun getCurrent (): LocalDateTime {
+        val calendar = Calendar.getInstance()
+        return LocalDateTime.of(
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH),
+            calendar.get(Calendar.HOUR_OF_DAY),
+            calendar.get(Calendar.MINUTE),
+            calendar.get(Calendar.SECOND)
+        )
+    }
     fun saveMosas() {
         if(nameInput.isEmpty()) {
             nameError = "A név nem lehet üres"
@@ -83,21 +94,12 @@ fun LaundryScreen() {
         } else {
             weightError = null
         }
-        val calendar = Calendar.getInstance()
-        val current = LocalDateTime.of(
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH),
-            calendar.get(Calendar.HOUR_OF_DAY),
-            calendar.get(Calendar.MINUTE),
-            calendar.get(Calendar.SECOND)
-        )
         if (nameError != null && weightError != null) {
             val mosas = Mosas(
                 id = 0,
                 costumer = nameInput,
                 weight = weightInput,
-                startTime = current,
+                startTime = getCurrent(),
                 finishTime = null,
                 fee = 0
             )
@@ -108,6 +110,10 @@ fun LaundryScreen() {
             weightError = null
             refresh()
         }
+    }
+    fun endMosas() {
+        db.finishMosas(id = 0, finishTime = getCurrent(), fee = 0)
+        refresh()
     }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(text = "Mosoda", style = MaterialTheme.typography.headlineMedium)
