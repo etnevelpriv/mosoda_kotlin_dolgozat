@@ -1,5 +1,6 @@
 package com.example.mosoda_kotlin_dolgozat
 
+import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
@@ -37,12 +38,30 @@ class MosodaDbHelper (context: Context) :
         }
         writableDatabase.insert("laundry", null, values)
     }
+    fun finishMosas(id:Int, finishTime: LocalDateTime, fee:Int) {
+        val values = ContentValues().apply {
+            put("finishTime", finishTime.toString())
+            put("fee", fee)
+        }
+        writableDatabase.update("laundry", values, "id = ?", arrayOf(id.toString()))
+    }
     fun getActiveMosasok() : List<Mosas> {
         val mosasok = mutableListOf<Mosas>()
         val cursor = readableDatabase.rawQuery(
             "SELECT * FROM laundry WHERE finishTime IS NULL",
             null
         )
+        cursor.use {
+            while (it.moveToNext()) {
+                mosasok.add(readLaundry(it))
+            }
+        }
+        return mosasok
+    }
+    fun getElozmenyekMosasok (): List<Mosas> {
+        val mosasok = mutableListOf<Mosas>()
+
+        val cursor = readableDatabase.rawQuery("SELECT * FROM laundry WHERE finishTime IS NOT NULL ORDER BY finishTime desc", null)
         cursor.use {
             while (it.moveToNext()) {
                 mosasok.add(readLaundry(it))
