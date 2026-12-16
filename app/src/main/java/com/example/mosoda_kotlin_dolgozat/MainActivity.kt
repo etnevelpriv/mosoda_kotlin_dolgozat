@@ -98,7 +98,7 @@ fun LaundryScreen() {
         } else {
             weightError = null
         }
-        if (nameError != null && weightError != null) {
+        if (nameError == null && weightError == null) {
             val mosas = Mosas(
                 id = 0,
                 costumer = nameInput,
