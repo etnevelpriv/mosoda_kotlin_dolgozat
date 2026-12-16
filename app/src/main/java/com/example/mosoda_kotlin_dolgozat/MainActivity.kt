@@ -12,10 +12,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,7 +69,7 @@ fun LaundryScreen() {
     var historyLaundries by remember {
         mutableStateOf((db.getElozmenyekMosasok()))
     }
-    val view by remember {
+    var view by remember {
         mutableStateOf(0)
     }
     fun refresh() {
@@ -111,48 +115,79 @@ fun LaundryScreen() {
             refresh()
         }
     }
-    fun endMosas() {
-        db.finishMosas(id = 0, finishTime = getCurrent(), fee = 0)
+    fun endMosas(mosas: Mosas) {
+        db.finishMosas(id = mosas.id, finishTime = getCurrent(), fee = 0)
         refresh()
     }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(text = "Mosoda", style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = nameInput,
-            onValueChange = { newValue ->
-                nameInput = newValue
-            },
-            label = { Text("Név") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-        if (nameError != null) {
-            Text(text=nameError?:"")
+        TabRow(selectedTabIndex = view) {
+            Tab(
+                selected = view == 0,
+                onClick = { view = 0 },
+                text = { Text("Jelenlegiek") }
+            )
+            Tab(
+                selected = view == 1,
+                onClick = { view = 1 },
+                text = { Text("Előzmények") }
+            )
         }
-        OutlinedTextField(
-            value = weightInput.toString(),
-            onValueChange = { newValue ->
-                weightInput = newValue.toIntOrNull() ?: 0
-            },
-            label = { Text("Súly") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-        if (weightError != null) {
-            Text(text=weightError?:"")
+        when(view) {
+            0->{
+                OutlinedTextField(
+                    value = nameInput,
+                    onValueChange = { newValue ->
+                        nameInput = newValue
+                    },
+                    label = { Text("Név") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                if (nameError != null) {
+                    Text(text=nameError?:"")
+                }
+                OutlinedTextField(
+                    value = weightInput.toString(),
+                    onValueChange = { newValue ->
+                        weightInput = newValue.toIntOrNull() ?: 0
+                    },
+                    label = { Text("Súly") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                if (weightError != null) {
+                    Text(text=weightError?:"")
+                }
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {saveMosas()}
+                ) {
+                    Text("Mentés")
+                }
+                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(actualLaundries) { mosas ->
+                        LaundryCard(
+                            mosas = mosas,
+                            onFinish = { endMosas(mosas) }
+                        )
+                    }
+                }
+            }
         }
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = {saveMosas()}
-        ) {
-            Text("Mentés")
-        }
-        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
-        }
+
     }
 }
 
 @Composable
-fun LaundryCard (mosas:Mosas) {
+fun LaundryCard (mosas:Mosas, onFinish: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = "Nev: ${mosas.costumer}")
+            Text(text = "Tomeg: ${mosas.weight}")
+            Text(text= "Leadas idopontja: ${mosas.startTime}")
+            Button(onClick = onFinish) { Text("Befejezes") }
+        }
+    }
 }
