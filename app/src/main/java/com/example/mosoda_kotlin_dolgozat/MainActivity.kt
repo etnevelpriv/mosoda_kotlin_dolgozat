@@ -174,6 +174,16 @@ fun LaundryScreen() {
                     }
                 }
             }
+            1->{
+                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(historyLaundries) { mosas ->
+                        HistoryCard(
+                            mosas = mosas
+                        )
+                    }
+                }
+            }
+
         }
 
 
@@ -188,6 +198,18 @@ fun LaundryCard (mosas:Mosas, onFinish: () -> Unit) {
             Text(text = "Tomeg: ${mosas.weight}")
             Text(text= "Leadas idopontja: ${mosas.startTime}")
             Button(onClick = onFinish) { Text("Befejezes") }
+        }
+    }
+}
+@Composable
+fun HistoryCard (mosas:Mosas) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = "Nev: ${mosas.costumer}")
+            Text(text = "Tomeg: ${mosas.weight}")
+            Text(text= "Leadas idopontja: ${mosas.startTime}")
+            Text(text= "Befejezes idopontja: ${mosas.finishTime}")
+            Text(text= "Dij: ${mosas.fee}")
         }
     }
 }
