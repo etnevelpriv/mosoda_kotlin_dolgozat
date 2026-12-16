@@ -59,8 +59,18 @@ fun LaundryScreen() {
     var weightError by remember {
         mutableStateOf<String?>(null)
     }
-    val actualLaundries by remember {
+    var actualLaundries by remember {
         mutableStateOf(db.getActiveMosasok())
+    }
+    var historyLaundries by remember {
+        mutableStateOf((db.getElozmenyekMosasok()))
+    }
+    val view by remember {
+        mutableStateOf(0)
+    }
+    fun refresh() {
+        actualLaundries = db.getActiveMosasok()
+        historyLaundries = db.getElozmenyekMosasok()
     }
     fun saveMosas() {
         if(nameInput.isEmpty()) {
@@ -82,16 +92,22 @@ fun LaundryScreen() {
             calendar.get(Calendar.MINUTE),
             calendar.get(Calendar.SECOND)
         )
-
-        val mosas = Mosas(
-            id = 0,
-            costumer = nameInput,
-            weight = weightInput,
-            startTime = current,
-            finishTime = null,
-            fee = 0
-        )
-        db.addMosas(mosas)
+        if (nameError != null && weightError != null) {
+            val mosas = Mosas(
+                id = 0,
+                costumer = nameInput,
+                weight = weightInput,
+                startTime = current,
+                finishTime = null,
+                fee = 0
+            )
+            db.addMosas(mosas)
+            nameInput = ""
+            weightInput = 0
+            nameError = null
+            weightError = null
+            refresh()
+        }
     }
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(text = "Mosoda", style = MaterialTheme.typography.headlineMedium)
