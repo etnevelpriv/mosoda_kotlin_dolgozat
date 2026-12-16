@@ -46,7 +46,19 @@ fun LaundryScreen() {
     var weightInput by remember {
         mutableStateOf(0)
     }
+    var nameError by remember {
+        mutableStateOf<String?>(null)
+    }
+    var weightError by remember {
+        mutableStateOf<String?>(null)
+    }
     fun saveMosas() {
+        if(nameInput.isEmpty()) {
+            nameError = "A név nem lehet üres"
+        }
+        if(weightInput%2==0 && weightInput>0) {
+            weightError = "A tömegnek pozitív egész számnak kell lennie"
+        }
         val calendar = Calendar.getInstance()
         val current = LocalDateTime.of(
             calendar.get(Calendar.YEAR),
@@ -77,6 +89,9 @@ fun LaundryScreen() {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+        if (nameError != null) {
+            Text(text=nameError?:"")
+        }
         OutlinedTextField(
             value = weightInput.toString(),
             onValueChange = { newValue ->
@@ -86,6 +101,9 @@ fun LaundryScreen() {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+        if (weightError != null) {
+            Text(text=weightError?:"")
+        }
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = {saveMosas()}
