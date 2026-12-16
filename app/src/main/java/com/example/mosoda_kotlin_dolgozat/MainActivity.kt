@@ -88,7 +88,7 @@ fun LaundryScreen() {
         )
     }
     fun saveMosas() {
-        if(nameInput.isEmpty()) {
+        if(nameInput.isBlank()) {
             nameError = "A név nem lehet üres"
         } else {
             nameError = null
